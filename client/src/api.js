@@ -14,8 +14,18 @@ export class ApiError extends Error {
 // App.jsx listens for this, and returns to the login page when a session ends.
 export const SESSION_ENDED = 'portal:session-ended';
 
+// fetch() only throws when no answer came back at all: the visitor is offline, or the
+// connection dropped. The browser's own text for that ("Failed to fetch") helps nobody.
+export async function send(url, options) {
+  try {
+    return await fetch(url, options);
+  } catch {
+    throw new ApiError(0, 'Connection problem. Please check your internet and try again.');
+  }
+}
+
 export async function api(path, { method = 'GET', body } = {}) {
-  const response = await fetch(`/api${path}`, {
+  const response = await send(`/api${path}`, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
@@ -31,7 +41,7 @@ export async function api(path, { method = 'GET', body } = {}) {
 // Sends a file as raw bytes, with its name in a header. The server decides what
 // the file really is from its content, so the type the browser reports doesn't matter.
 export async function uploadFile(path, file) {
-  const response = await fetch(`/api${path}`, {
+  const response = await send(`/api${path}`, {
     method: 'POST',
     headers: {
       'Content-Type': file.type || 'application/octet-stream',

@@ -2,7 +2,7 @@
 // Nothing here is simulated: the results are the server's actual answers.
 import { useState } from 'react';
 import { Check, X } from 'lucide-react';
-import { useApi } from '../api.js';
+import { send, useApi } from '../api.js';
 import { useSession } from '../session.jsx';
 import { Loader, PageTitle } from '../components/ui.jsx';
 import { CODE_URL } from '../links.js';
@@ -69,7 +69,7 @@ function buildChecks(probes, session) {
 }
 
 async function runCheck(check) {
-  const response = await fetch(check.url, {
+  const response = await send(check.url, {
     method: check.method,
     credentials: check.signedOut ? 'omit' : 'same-origin',
     headers: check.body ? { 'Content-Type': 'application/json' } : undefined,
@@ -85,16 +85,23 @@ export function AccessCheck() {
   const state = useApi('/demo/probes');
   const [results, setResults] = useState(null);
   const [running, setRunning] = useState(false);
+  const [error, setError] = useState('');
 
   async function runAll(probes) {
     setRunning(true);
+    setError('');
     const checks = buildChecks(probes, session);
     const answers = [];
-    for (const check of checks) {
-      answers.push({ ...check, got: await runCheck(check) });
+    try {
+      for (const check of checks) {
+        answers.push({ ...check, got: await runCheck(check) });
+      }
+      setResults(answers);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setRunning(false);
     }
-    setResults(answers);
-    setRunning(false);
   }
 
   const passed = results?.filter((result) => result.got === result.expected).length;
@@ -116,6 +123,7 @@ export function AccessCheck() {
               <button type="button" className="button" disabled={running} onClick={() => runAll(probes)}>
                 {running ? 'Running…' : results ? 'Run again' : 'Run the checks'}
               </button>
+              {error && <p className="notice notice-error" role="alert">{error}</p>}
               {results && (
                 <p className="check-summary" role="status">
                   {passed} of {results.length} attempts refused.

@@ -2,6 +2,21 @@
 
 All notable changes are recorded here, in [Keep a Changelog](https://keepachangelog.com/) format.
 
+## [1.2.2] - 2026-12-23
+
+### Changed
+
+- When the connection drops, every page now says "Connection problem. Please check your internet and try again." instead of the browser's own "Failed to fetch".
+
+### Fixed
+
+- Access check: a dropped connection no longer leaves the button stuck on "Running…". It shows the message, and the checks can be run again.
+- `npm test` and `npm run dev` work on Windows again. Since 1.2.1 the test tools picked MongoDB 8.3.16, which does not start on some Windows PCs. The test copy is now fixed at 8.2.6, the version used before.
+
+### Added
+
+- 2 tests for what a visitor reads when the connection drops.
+
 ## [1.2.1] - 2026-12-22
 
 ### Security
