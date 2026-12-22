@@ -2,6 +2,18 @@
 
 All notable changes are recorded here, in [Keep a Changelog](https://keepachangelog.com/) format.
 
+## [1.2.1] - 2026-12-22
+
+### Security
+
+- Updated the packages behind 14 open vulnerability warnings (2 critical, 2 high, 10 moderate): `mongoose` 9.13.6, `mongodb` 7.9.1, `vite` 8.4.5, `express-rate-limit` 8.7.6 and `form-data` 4.0.7. `npm audit` reports 0 vulnerabilities.
+- Every package now shares one copy of the MongoDB driver. Before, the test tools kept a second, older copy.
+
+### Changed
+
+- Test tools: `mongodb-memory-server-core` 12.1.0 and `supertest` 7.3.2. The first `npm test` or `npm run dev` after this update downloads a newer test copy of MongoDB.
+- The rate limiter is imported by name, because `express-rate-limit` now warns about the old way at every start.
+
 ## [1.2.0] - 2026-11-06
 
 ### Added
